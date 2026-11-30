@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#ecedea">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=ae30a903">
+<link rel="stylesheet" href="assets/site.css?v=c110ac10">
 <script>document.documentElement.className = "js";</script>
 </head>
 <body>
@@ -32,9 +32,9 @@
   <div class="hero-stage">
     <p class="hero-name">Rote <svg class="mark " viewBox="0 0 48 24" aria-hidden="true" focusable="false" data-trace-mark><g class="rings"><circle cx="13" cy="12" r="9.25"/><circle class="small" cx="38" cy="12" r="5.75"/></g><g class="body" filter="url(#goo)"><circle cx="13" cy="12" r="10"/><rect x="19" y="9.6" width="10" height="4.8" rx="2.4"/><circle class="small" cx="38" cy="12" r="6.5"/></g></svg></p>
     <h1 class="trace" data-trace="memorize by typing">memorize by typing</h1>
-    <p class="hero-meta"><span class="reps" data-reps aria-hidden="true">rep 0</span><span class="takeover">It types itself. Start typing to take over.</span></p>
+    <p class="hero-meta"><span class="reps" data-reps aria-hidden="true">rep 0</span></p>
     <div class="hero-foot">
-      <p class="lead">Rote is an iPhone app for learning things by heart. You type a line over its ghost, again and again, until you don’t need the ghost.</p>
+      <p class="lead">Learn words and lines by heart.</p>
       <span class="store" data-store>Coming soon to the App Store</span>
     </div>
   </div>
@@ -44,61 +44,64 @@
   <div class="features">
 
     <article class="feature">
-      <div>
-        <h2>Repetition you can feel</h2>
-        <p>Type over a word’s ghost until every letter turns solid. Then tap “def” to hide it and type from memory.</p>
-      </div>
+      <h2>Repetition you can feel</h2>
+      <div class="obj">
       <figure class="sheet" aria-label="A trace card, partly typed">
         <p class="word">alacrity</p>
         <p class="def"><b>brisk, cheerful re</b><span class="caret"></span>adiness</p>
         <div class="sheet-foot"><span class="pill">def</span><span>3</span></div>
       </figure>
+      <dl class="spec">
+        <div><dt>Input</dt><dd>Type over the ghost</dd></div>
+        <div><dt>Recall</dt><dd>Hide it, type from memory</dd></div>
+        <div><dt>Errors</dt><dd>Near misses forgiven</dd></div>
+      </dl>
+      </div>
     </article>
 
     <article class="feature">
-      <div>
-        <h2>Practice your lines with Freestyle</h2>
-        <p>Write your own cards: a title and up to 300 characters. Rehearse them like any other.</p>
-      </div>
+      <h2>Practice your lines with Freestyle</h2>
+      <div class="obj">
       <figure class="sheet" aria-label="A Freestyle card">
-        <p class="title">Tuesday pitch, opening</p>
-        <p class="body">Open with the cost of doing nothing. Then the one number. Then stop talking and let the room do the math.</p>
-        <div class="sheet-foot"><span>Freestyle</span><span>105 / 300</span></div>
+        <p class="title">Wedding toast, first line</p>
+        <p class="body">I’ve known Sam since we were nine.</p>
+        <div class="sheet-foot"><span>Freestyle</span><span>34 / 300</span></div>
       </figure>
+      <dl class="spec">
+        <div><dt>Card</dt><dd>A title and a body</dd></div>
+        <div><dt>Limit</dt><dd>300 characters</dd></div>
+        <div><dt>Practice</dt><dd>Same trace, same count</dd></div>
+      </dl>
+      </div>
     </article>
 
     <article class="feature">
-      <div>
-        <h2>Curated words for designers who prompt</h2>
-        <p>Exact words give a model something to aim at. Gathered from award-winning books, The New Yorker and out-of-print volumes. Only the strange and interesting made the cut.</p>
-      </div>
-      <figure class="sheet" aria-label="Five of the fifty packs, with the share of each memorized">
+      <h2>Curated words for designers who prompt</h2>
+      <div class="obj">
+      <figure class="sheet" aria-label="Four of the fifty packs, with the share of each memorized">
         <ul class="packs">
           <li><span><span class="name">Lumen</span><span class="about">words about light, shine, and transparency</span></span><span class="gauge" role="img" aria-label="100% memorized"><i style="width:100%"></i></span></li>
           <li><span><span class="name">Tenebrae</span><span class="about">words about darkness, dusk, and shadow</span></span><span class="gauge" role="img" aria-label="60% memorized"><i style="width:60%"></i></span></li>
           <li><span><span class="name">Pigment</span><span class="about">words about color and surface tone</span></span><span class="gauge" role="img" aria-label="30% memorized"><i style="width:30%"></i></span></li>
           <li><span><span class="name">Hours</span><span class="about">words about clocks, days, and seasons</span></span><span class="gauge" role="img" aria-label="0% memorized"><i style="width:0%"></i></span></li>
-          <li><span><span class="name">Revenants</span><span class="about">words about the former, the ancient, and the returning</span></span><span class="gauge" role="img" aria-label="0% memorized"><i style="width:0%"></i></span></li>
         </ul>
       </figure>
+      <dl class="spec">
+        <div><dt>Packs</dt><dd>50, by theme</dd></div>
+        <div><dt>Sources</dt><dd>Prize-winning books, The New Yorker, out-of-print volumes</dd></div>
+        <div><dt>Cut</dt><dd>Strange and interesting only</dd></div>
+      </dl>
+      </div>
     </article>
 
   </div>
 </section>
 
 <section class="wrap">
-  <div class="onward">
-    <div>
-      <h2>Why make something this plain</h2>
-      <p>Three commitments: train the brain, stay a tool, honor the person with beautiful work.</p>
-      <a class="more" href="about.html">Read the manifesto</a>
-    </div>
-    <div>
-      <h2>Does typing it out work</h2>
-      <p>Thirteen papers on recall, production, spacing and brain health, each with where it stops.</p>
-      <a class="more" href="research.html">Read the research</a>
-    </div>
-  </div>
+  <nav class="onward" aria-label="More">
+    <a href="about.html"><span>Manifesto</span><span class="hint">Three commitments</span></a>
+    <a href="research.html"><span>Research</span><span class="hint">Thirteen papers</span></a>
+  </nav>
 </section>
 
 </main>
@@ -110,6 +113,6 @@
     <div class="foot-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="research.html">Research</a><a href="privacy.html">Privacy policy</a></div>
   </div>
 </footer>
-<script src="assets/site.js?v=ae30a903" defer></script>
+<script src="assets/site.js?v=c110ac10" defer></script>
 </body>
 </html>
