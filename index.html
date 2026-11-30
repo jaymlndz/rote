@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#ecedea">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=c110ac10">
+<link rel="stylesheet" href="assets/site.css?v=336d1402">
 <script>document.documentElement.className = "js";</script>
 </head>
 <body>
@@ -44,53 +44,79 @@
   <div class="features">
 
     <article class="feature">
-      <h2>Repetition you can feel</h2>
-      <div class="obj">
-      <figure class="sheet" aria-label="A trace card, partly typed">
-        <p class="word">alacrity</p>
-        <p class="def"><b>brisk, cheerful re</b><span class="caret"></span>adiness</p>
-        <div class="sheet-foot"><span class="pill">def</span><span>3</span></div>
-      </figure>
-      <dl class="spec">
-        <div><dt>Input</dt><dd>Type over the ghost</dd></div>
-        <div><dt>Recall</dt><dd>Hide it, type from memory</dd></div>
-        <div><dt>Errors</dt><dd>Near misses forgiven</dd></div>
-      </dl>
+      <div class="copy">
+        <h2>Repetition you can feel</h2>
+        <dl class="spec">
+          <div><dt>Input</dt><dd>Type over the ghost</dd></div>
+          <div><dt>Recall</dt><dd>Hide it, type from memory</dd></div>
+          <div><dt>Errors</dt><dd>Near misses forgiven</dd></div>
+        </dl>
+      </div>
+      <div class="scene" data-demo="trace" role="img" aria-label="A card opens on the word alacrity. Its definition is typed three times, the card kicks back on each finish, and the word is marked memorized.">
+        <div class="card3d">
+          <div class="face">
+            <div class="head"><span class="word">alacrity</span><svg class="mark" viewBox="0 0 48 24" aria-hidden="true" focusable="false"><g class="rings"><circle cx="13" cy="12" r="9.25"/><circle class="small" cx="38" cy="12" r="5.75"/></g><g class="body" filter="url(#goo)"><circle cx="13" cy="12" r="10"/><rect x="19" y="9.6" width="10" height="4.8" rx="2.4"/><circle class="small" cx="38" cy="12" r="6.5"/></g></svg></div>
+            <div class="reveal"><div class="inner">
+              <p class="def" data-def="brisk, cheerful readiness"></p>
+              <div class="sheet-foot"><span class="pill" data-def-toggle>def</span><span class="count" data-count>0</span></div>
+            </div></div>
+          </div>
+          <div class="memo"><svg class="mark" viewBox="0 0 48 24" aria-hidden="true" focusable="false"><g class="rings"><circle cx="13" cy="12" r="9.25"/><circle class="small" cx="38" cy="12" r="5.75"/></g><g class="body" filter="url(#goo)"><circle cx="13" cy="12" r="10"/><rect x="19" y="9.6" width="10" height="4.8" rx="2.4"/><circle class="small" cx="38" cy="12" r="6.5"/></g></svg><span>Memorized.</span></div>
+        </div>
       </div>
     </article>
 
     <article class="feature">
-      <h2>Practice your lines with Freestyle</h2>
-      <div class="obj">
-      <figure class="sheet" aria-label="A Freestyle card">
-        <p class="title">Wedding toast, first line</p>
-        <p class="body">I’ve known Sam since we were nine.</p>
-        <div class="sheet-foot"><span>Freestyle</span><span>34 / 300</span></div>
-      </figure>
-      <dl class="spec">
-        <div><dt>Card</dt><dd>A title and a body</dd></div>
-        <div><dt>Limit</dt><dd>300 characters</dd></div>
-        <div><dt>Practice</dt><dd>Same trace, same count</dd></div>
-      </dl>
+      <div class="copy">
+        <h2>Practice your lines with Freestyle</h2>
+        <dl class="spec">
+          <div><dt>Card</dt><dd>A title and a body</dd></div>
+          <div><dt>Limit</dt><dd>300 characters</dd></div>
+          <div><dt>Practice</dt><dd>Same trace, same count</dd></div>
+        </dl>
+      </div>
+      <div class="scene" data-demo="free" role="img" aria-label="A Freestyle card is written: Wedding toast, first line. I’ve known Sam since we were nine. It is saved, then flips over to show its repetitions.">
+        <div class="flip">
+          <div class="side front">
+            <p class="title" data-type="Wedding toast, first line"></p>
+            <p class="body" data-type="I’ve known Sam since we were nine."></p>
+            <div class="sheet-foot"><span data-chars>0 / 300</span><span class="pill" data-save>Save</span></div>
+          </div>
+          <div class="side back">
+            <p class="title">Wedding toast, first line</p>
+            <p class="label">Repetitions</p>
+            <div class="ticks"><i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:65%"></i><i style="height:100%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:35%"></i><i style="height:75%"></i></div>
+            <div class="sheet-foot"><span>12 reps</span><span>Edit</span></div>
+          </div>
+        </div>
+        <p class="toast" data-toast>card added</p>
       </div>
     </article>
 
     <article class="feature">
-      <h2>Curated words for designers who prompt</h2>
-      <div class="obj">
-      <figure class="sheet" aria-label="Four of the fifty packs, with the share of each memorized">
-        <ul class="packs">
-          <li><span><span class="name">Lumen</span><span class="about">words about light, shine, and transparency</span></span><span class="gauge" role="img" aria-label="100% memorized"><i style="width:100%"></i></span></li>
-          <li><span><span class="name">Tenebrae</span><span class="about">words about darkness, dusk, and shadow</span></span><span class="gauge" role="img" aria-label="60% memorized"><i style="width:60%"></i></span></li>
-          <li><span><span class="name">Pigment</span><span class="about">words about color and surface tone</span></span><span class="gauge" role="img" aria-label="30% memorized"><i style="width:30%"></i></span></li>
-          <li><span><span class="name">Hours</span><span class="about">words about clocks, days, and seasons</span></span><span class="gauge" role="img" aria-label="0% memorized"><i style="width:0%"></i></span></li>
+      <div class="copy">
+        <h2>Curated words for designers who prompt</h2>
+        <dl class="spec">
+          <div><dt>Packs</dt><dd>50, by theme</dd></div>
+          <div><dt>Sources</dt><dd>Prize-winning books, The New Yorker, out-of-print volumes</dd></div>
+          <div><dt>Cut</dt><dd>Strange and interesting only</dd></div>
+        </dl>
+      </div>
+      <div class="scene">
+        <ul class="specimens" data-demo="specimens" aria-label="Twelve of the fifty packs, each with a specimen word">
+          <li data-words="coruscate hyaline pellucid lambent"><span class="no">01</span><span class="specimen">coruscate</span><span class="pack">Lumen</span></li>
+          <li data-words="subfusc gloaming stygian penumbra"><span class="no">02</span><span class="specimen">subfusc</span><span class="pack">Tenebrae</span></li>
+          <li data-words="xanthic cerulean rubicund verdigris"><span class="no">03</span><span class="specimen">xanthic</span><span class="pack">Pigment</span></li>
+          <li data-words="hebdomadal vernal estival quotidian"><span class="no">04</span><span class="specimen">hebdomadal</span><span class="pack">Hours</span></li>
+          <li data-words="vulpine porcine hircine carapace"><span class="no">08</span><span class="specimen">vulpine</span><span class="pack">Bestiary</span></li>
+          <li data-words="soporific oneiric torpid somnolent"><span class="no">12</span><span class="specimen">soporific</span><span class="pack">Nod</span></li>
+          <li data-words="philtre ensorcell athanor arcanum"><span class="no">17</span><span class="specimen">philtre</span><span class="pack">Grimoire</span></li>
+          <li data-words="liminal semiotic alterity simulacrum"><span class="no">20</span><span class="specimen">liminal</span><span class="pack">Seminar</span></li>
+          <li data-words="prolix logorrhea bloviate turgid"><span class="no">25</span><span class="specimen">prolix</span><span class="pack">Windbag</span></li>
+          <li data-words="gimcrack canard legerdemain nostrum"><span class="no">29</span><span class="specimen">gimcrack</span><span class="pack">Tinsel</span></li>
+          <li data-words="farrago congeries gallimaufry inchoate"><span class="no">42</span><span class="specimen">farrago</span><span class="pack">Tangle</span></li>
+          <li data-words="celerity probity habile alacrity"><span class="no">44</span><span class="specimen">celerity</span><span class="pack">Mettle</span></li>
         </ul>
-      </figure>
-      <dl class="spec">
-        <div><dt>Packs</dt><dd>50, by theme</dd></div>
-        <div><dt>Sources</dt><dd>Prize-winning books, The New Yorker, out-of-print volumes</dd></div>
-        <div><dt>Cut</dt><dd>Strange and interesting only</dd></div>
-      </dl>
       </div>
     </article>
 
@@ -113,6 +139,6 @@
     <div class="foot-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="research.html">Research</a><a href="privacy.html">Privacy policy</a></div>
   </div>
 </footer>
-<script src="assets/site.js?v=c110ac10" defer></script>
+<script src="assets/site.js?v=336d1402" defer></script>
 </body>
 </html>
