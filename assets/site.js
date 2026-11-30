@@ -168,165 +168,120 @@ const APP_STORE_URL = "";
     fieldImg.src = owl.getAttribute("data-glyphs");
   }
 
-  // ---- Manifesto: chaos that settles into a horizon, and the ether light --
-  //      Scroll drives it. Entering: a storm of specks, glitch bars and a
-  //      line thrashing like a bad signal. Centred: the specks have fallen
-  //      onto one still line, and at its far right the app's menu light
-  //      comes up — a particle band on the rim of a huge circle, a dense
-  //      filament dissolving into embers, hottest where it crosses the
-  //      horizon, breathing.
+  // ---- Manifesto: scattered particles that align to a horizon --------
+  //      The stage is pinned while the section scrolls past. Each particle
+  //      has a fixed starting place and travels to the horizon as scroll
+  //      progress goes 0 → 1. Nothing is random per frame and nothing runs
+  //      on a timer: the field is redrawn only when the scroll position
+  //      changes, on a canvas the size of the screen. The ether light is
+  //      drawn once and faded in with CSS.
   const act = document.querySelector("[data-horizon]");
-  if (act) {
+  const stage = act && act.querySelector(".stage");
+  if (stage) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cv = document.createElement("canvas");
-    cv.setAttribute("aria-hidden", "true");
-    act.insertBefore(cv, act.firstChild);
-    act.classList.add("live");
-    const ctx = cv.getContext("2d");
-    let W = 0, H = 0, D = 1, dots = [], ether = [], soft = null, halo = null, live = false, hx = 0, hy = 0, R = 0, cx = 0;
+    const field = document.createElement("canvas");
+    const glowBox = document.createElement("div"); glowBox.className = "glow";
+    const light = document.createElement("canvas");
+    field.setAttribute("aria-hidden", "true"); light.setAttribute("aria-hidden", "true");
+    glowBox.appendChild(light);
+    stage.insertBefore(glowBox, stage.firstChild);
+    stage.insertBefore(field, stage.firstChild);
+    const ctx = field.getContext("2d");
+    let W = 0, H = 0, D = 1, hy = 0, n = 0, px, py, pa, pk, ps, lastE = -1, queued = false;
 
     function gauss() { return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random()); }
 
-    // One frame of the ether: three populations scattered in Gaussians
-    // around the rim, so density itself is the falloff.
-    function etherFrame() {
-      const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height;
-      const x = c.getContext("2d"); x.setTransform(D, 0, 0, D, 0, 0); x.fillStyle = "#fff";
+    // The menu's light, drawn once: three particle populations scattered in
+    // Gaussians around the rim of a huge circle, a soft twin and a halo
+    // made by shrinking and stretching, and a long bloom on the horizon.
+    function drawLight() {
+      light.width = field.width; light.height = field.height;
+      const hx = W * (W < 700 ? 0.93 : 0.86), R = Math.max(H * 0.9, 520), cx = hx + R;
+      const sharp = document.createElement("canvas"); sharp.width = light.width; sharp.height = light.height;
+      const x = sharp.getContext("2d"); x.setTransform(D, 0, 0, D, 0, 0); x.fillStyle = "#fff";
       const pops = [[3400, 7, 0.95, 1.1], [2600, 16, 0.5, 1.2], [620, 34, 0.42, 1.9]];
       for (let p = 0; p < pops.length; p++) {
-        const n = pops[p][0], sig = pops[p][1], a0 = pops[p][2], sz = pops[p][3];
-        for (let i = 0; i < n; i++) {
-          const dr = gauss() * sig;
-          const th = Math.PI + gauss() * 0.34;                       // gathered around the crossing
-          const along = Math.exp(-Math.pow((th - Math.PI) / 0.42, 2)); // light relents along the bow
-          const across = Math.exp(-Math.abs(dr) / (sig * 1.6));
-          x.globalAlpha = a0 * along * across * (0.45 + Math.random() * 0.55);
-          x.fillRect(cx + (R + dr) * Math.cos(th), hy + (R + dr) * Math.sin(th), sz, sz);
+        const sig = pops[p][1];
+        for (let i = 0; i < pops[p][0]; i++) {
+          const dr = gauss() * sig, th = Math.PI + gauss() * 0.3;
+          x.globalAlpha = pops[p][2] * Math.exp(-Math.pow((th - Math.PI) / 0.38, 2)) * Math.exp(-Math.abs(dr) / (sig * 1.6)) * (0.45 + Math.random() * 0.55);
+          x.fillRect(cx + (R + dr) * Math.cos(th), hy + (R + dr) * Math.sin(th), pops[p][3], pops[p][3]);
         }
       }
-      return c;
-    }
-    // A cheap blur that works everywhere: shrink, then stretch back.
-    function blurred(src, k) {
-      const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(src.width / k)); c.height = Math.max(1, Math.round(src.height / k));
-      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
-      return c;
+      const shrink = function (k) {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(sharp.width / k)); c.height = Math.max(1, Math.round(sharp.height / k));
+        const y = c.getContext("2d"); y.imageSmoothingQuality = "high"; y.drawImage(sharp, 0, 0, c.width, c.height);
+        return c;
+      };
+      const l = light.getContext("2d");
+      l.clearRect(0, 0, light.width, light.height);
+      l.globalCompositeOperation = "lighter"; l.imageSmoothingQuality = "high";
+      l.globalAlpha = 0.85; l.drawImage(shrink(22), 0, 0, light.width, light.height);
+      l.globalAlpha = 0.8;  l.drawImage(shrink(5), 0, 0, light.width, light.height);
+      l.globalAlpha = 1;    l.drawImage(sharp, 0, 0);
+      l.setTransform(D, 0, 0, D, 0, 0); l.translate(hx, hy); l.scale(1, 0.16);
+      const rad = Math.min(W * 0.55, 620), rg = l.createRadialGradient(0, 0, 0, 0, 0, rad);
+      rg.addColorStop(0, "rgba(255,255,255,0.55)"); rg.addColorStop(0.25, "rgba(255,255,255,0.16)"); rg.addColorStop(1, "rgba(255,255,255,0)");
+      l.fillStyle = rg; l.fillRect(-rad, -rad, rad * 2, rad * 2);
+      l.setTransform(1, 0, 0, 1, 0, 0);
     }
 
     function size() {
-      const r = act.getBoundingClientRect();
-      D = Math.min(window.devicePixelRatio || 1, 2);
-      W = r.width; H = r.height;
-      cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+      const r = stage.getBoundingClientRect();
+      D = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = r.width; H = r.height; hy = H * 0.5;
+      field.width = Math.round(W * D); field.height = Math.round(H * D);
       ctx.setTransform(D, 0, 0, D, 0, 0);
-      hy = H * 0.5; hx = W * (W < 700 ? 0.93 : 0.86);
-      R = Math.max(H * 0.62, 520); cx = hx + R;                      // rim crosses the horizon at hx
-      dots = [];
-      const n = Math.min(3200, Math.round(W * 2.4));
-      for (let i = 0; i < n; i++) dots.push({ x: Math.random() * W, y: H * (0.1 + Math.random() * 0.8), a: 0.3 + Math.random() * 0.7, k: Math.random(), s: Math.random() < 0.12 ? 2.4 : 1.4 });
-      ether = [etherFrame(), etherFrame()];
-      soft = blurred(ether[0], 5); halo = blurred(ether[0], 22);
+      n = Math.min(9000, Math.round(W * H / 150));
+      px = new Float32Array(n); py = new Float32Array(n); pa = new Float32Array(n); pk = new Float32Array(n); ps = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        px[i] = Math.random() * W; py[i] = Math.random() * H;
+        pa[i] = 0.2 + Math.random() * 0.75; pk[i] = Math.random();
+        ps[i] = Math.random() < 0.1 ? 2.2 : Math.random() < 0.4 ? 1.5 : 1;
+      }
+      drawLight();
+      lastE = -1;
     }
 
-    function wave(x, t, seed) {                                      // a signal with no rhythm to it
-      return Math.sin(x * 0.011 + t * 2.3 + seed) * 0.5 + Math.sin(x * 0.037 - t * 3.7 + seed * 2.1) * 0.3 +
-             Math.sin(x * 0.093 + t * 6.1 + seed * 0.7) * 0.2;
-    }
-
-    function render(e, t) {
+    function draw(e) {
+      if (Math.abs(e - lastE) < 0.0015) return;
+      lastE = e;
       ctx.clearRect(0, 0, W, H);
-      const calm = e * e * (3 - 2 * e), storm = 1 - calm;
-
-      // glitch bars: the room tearing
-      if (storm > 0.05) {
-        ctx.fillStyle = "#fff";
-        const bars = Math.round(14 * storm);
-        for (let i = 0; i < bars; i++) {
-          ctx.globalAlpha = (0.03 + Math.random() * 0.12) * storm;
-          ctx.fillRect(Math.random() * W - 80, H * (0.12 + Math.random() * 0.76), 60 + Math.random() * W * 0.5, Math.random() < 0.7 ? 1 : 2 + Math.random() * 5);
-        }
-      }
-      // the storm of specks, falling onto the line
       ctx.fillStyle = "#fff";
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        const settle = Math.min(1, calm * (1 + d.k * 0.6));
-        const j = (1 - settle) * 46;
-        ctx.globalAlpha = d.a * (1 - settle * 0.9) * (0.4 + Math.random() * 0.6);
-        ctx.fillRect(d.x + (Math.random() - 0.5) * j * 2.2, d.y + (hy - d.y) * settle + (Math.random() - 0.5) * j, d.s, d.s);
-      }
-      // the line itself: five traces thrashing, converging on one
-      const amp = H * 0.2 * storm;
-      for (let k = 0; k < 5; k++) {
-        if (k > 0 && storm < 0.02) break;
-        ctx.globalAlpha = k === 0 ? 0.55 + 0.45 * calm : 0.5 * storm;
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += 3) {
-          let y = hy;
-          if (amp > 0.3) {
-            y += wave(x, t * (1 + k * 0.37), k * 1.9) * amp;
-            if (Math.random() < 0.035 * storm) y += (Math.random() - 0.5) * amp * 2.4;   // spikes
-            y += (Math.random() - 0.5) * 10 * storm;
-          }
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-      // the light: comes up as the room goes quiet
-      const glow = Math.max(0, Math.min(1, (e - 0.55) / 0.45));
-      if (glow > 0) {
-        const breath = 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(t * 6.2832 / 5.6));
-        const g = glow * glow * breath;
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalCompositeOperation = "lighter";
-        ctx.imageSmoothingQuality = "high";
-        ctx.globalAlpha = 0.85 * g; ctx.drawImage(halo, 0, 0, cv.width, cv.height);
-        ctx.globalAlpha = 0.8 * g;  ctx.drawImage(soft, 0, 0, cv.width, cv.height);
-        const spin = function (img, deg, a) {                       // the grains drift by turning about the rim's centre
-          ctx.save(); ctx.translate(cx * D, hy * D); ctx.rotate(deg * Math.PI / 180); ctx.translate(-cx * D, -hy * D);
-          ctx.globalAlpha = a * g; ctx.drawImage(img, 0, 0); ctx.restore();
-        };
-        spin(ether[0], Math.sin(t / 7.3) * 1.1, 0.62);
-        spin(ether[1], -Math.sin(t / 9.1) * 1.4, 0.48);
-        // bloom where the rim meets the horizon, drawn long along the line
-        ctx.setTransform(D, 0, 0, D, 0, 0);
-        ctx.translate(hx, hy); ctx.scale(1, 0.16);
-        const rad = Math.min(W * 0.55, 620);
-        const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
-        rg.addColorStop(0, "rgba(255,255,255," + (0.55 * g).toFixed(3) + ")");
-        rg.addColorStop(0.25, "rgba(255,255,255," + (0.16 * g).toFixed(3) + ")");
-        rg.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.globalAlpha = 1; ctx.fillStyle = rg; ctx.fillRect(-rad, -rad, rad * 2, rad * 2);
-        ctx.restore();
+      for (let i = 0; i < n; i++) {
+        // the late ones start late, and everything eases in to the line
+        let t = (e * 1.45 - pk[i] * 0.45); t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const s = t * t * (3 - 2 * t);
+        ctx.globalAlpha = pa[i] * (1 - s * s * s * 0.7);
+        ctx.fillRect(px[i], py[i] + (hy - py[i]) * s, ps[i], ps[i]);
       }
       ctx.globalAlpha = 1;
-      act.style.setProperty("--say", Math.max(0, Math.min(1, (e - 0.72) / 0.28)).toFixed(3));
+      const c = function (v) { return Math.max(0, Math.min(1, v)).toFixed(3); };
+      stage.style.setProperty("--line", c((e - 0.8) / 0.2));
+      stage.style.setProperty("--glow", c((e - 0.62) / 0.38));
+      stage.style.setProperty("--say", c((e - 0.75) / 0.25));
     }
 
     function progress() {
       const r = act.getBoundingClientRect(), vh = window.innerHeight;
-      // 0 as the section's dark begins to show; 1 when its horizon sits mid-screen
-      return Math.max(0, Math.min(1, (vh * 0.9 - r.top) / (r.height * 0.5 + vh * 0.4)));
+      // 0 as the room comes into view, 1 with a stretch of pinned scroll still to go
+      return Math.max(0, Math.min(1, (vh * 0.35 - r.top) / ((r.height - vh) * 0.78 + vh * 0.35)));
     }
-    function frame(ms) {
-      if (!live) return;
-      render(progress(), ms / 1000);
-      requestAnimationFrame(frame);
+    function onScroll() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; draw(progress()); });
     }
 
     size();
     if (still) {
-      render(1, 0);
-      window.addEventListener("resize", function () { size(); render(1, 0); });
+      draw(1);
+      window.addEventListener("resize", function () { size(); draw(1); });
     } else {
-      window.addEventListener("resize", size);
-      new IntersectionObserver(function (en) {
-        const was = live; live = en[0].isIntersecting;
-        if (live && !was) requestAnimationFrame(frame);
-      }).observe(act);
+      draw(progress());
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", function () { size(); draw(progress()); });
     }
   }
 
@@ -354,7 +309,7 @@ const APP_STORE_URL = "";
 
   function makeChar(c) {
     const ch = document.createElement("span");
-    ch.className = "ch";
+    ch.className = c === " " ? "ch sp" : "ch";
     ch.setAttribute("aria-hidden", "true");
     const g = document.createElement("span");
     g.className = "g";
