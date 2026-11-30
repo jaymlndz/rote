@@ -178,8 +178,6 @@ ul, ol { padding: 0; list-style: none; }
 
 .hero-meta { display: flex; align-items: baseline; gap: var(--s1); margin-top: var(--s1); color: var(--ink-2); min-height: 1.5em; }
 .reps { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-.takeover { display: none; }
-@media (hover: hover) and (pointer: fine) { .takeover { display: inline; } }
 
 .hero-foot {
   display: grid; gap: var(--s1);
@@ -187,7 +185,7 @@ ul, ol { padding: 0; list-style: none; }
   align-items: end;
 }
 @media (min-width: 50rem) { .hero-foot { grid-template-columns: minmax(0, 30rem) 1fr; } .hero-foot .store { justify-self: end; } }
-.lead { font-size: var(--t1); line-height: 1.32; max-width: 30rem; }
+.lead { font-size: var(--t1); line-height: 1.32; max-width: 24rem; }
 
 .store {
   display: inline-flex; align-items: center; gap: var(--s-1);
@@ -208,20 +206,23 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 .mark.joined .body { opacity: 1; }
 .mark.joined .small { transform: translateX(-6px); }
 
-/* ---------- features ---------- */
-.features { border-top: 1px solid var(--ink); }
-.feature {
-  display: grid; gap: var(--s2);
-  padding-block: var(--s4);
-  border-bottom: 1px solid var(--hair);
+/* ---------- features: three objects on a grid, each with a short
+   spec sheet. The objects do the talking. ---------- */
+.features { border-top: 1px solid var(--ink); display: grid; gap: var(--s5) var(--s3); padding-block: var(--s4) var(--s5); }
+.feature { display: grid; gap: var(--s2); align-content: start; min-width: 0; }
+.feature h2 { font-size: var(--t1); font-weight: 500; line-height: 1.16; letter-spacing: -0.005em; max-width: 14em; }
+.obj { display: grid; gap: var(--s1); align-content: start; min-width: 0; }
+@media (min-width: 62rem) {
+  .features { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 0 var(--s3); padding-block: var(--s5) var(--s6); }
+  .feature { grid-row: span 2; grid-template-rows: subgrid; gap: var(--s2); }
+  .feature h2 { align-self: end; }
+  .feature .sheet { padding: var(--s1); }
 }
-.feature:last-child { border-bottom: 0; }
-@media (min-width: 50rem) {
-  .feature { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s4); align-items: center; padding-block: var(--s5); }
-}
-.feature h2 { font-size: var(--t2); font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; max-width: 14em; }
-.feature > div > p { margin-top: var(--s0); max-width: 30rem; color: var(--ink-2); }
-.feature > div > p + p { margin-top: var(--s-1); }
+.spec { margin: 0; align-self: start; }
+.spec div { display: grid; grid-template-columns: 5.6569rem minmax(0, 1fr); gap: var(--s0); padding-block: var(--s-2); border-top: 1px solid var(--hair); }
+.spec div:last-child { border-bottom: 1px solid var(--hair); }
+.spec dt { color: var(--ink-2); }
+.spec dd { margin: 0; }
 
 /* a sheet of paper under the light */
 .sheet {
@@ -273,12 +274,16 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 .gauge { flex: none; width: var(--s5); height: calc(var(--s5) / 5); border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
 .gauge i { display: block; height: 100%; background: var(--ink); }
 
-/* ---------- closing band ---------- */
-.onward { border-top: 1px solid var(--ink); padding-block: var(--s5); display: grid; gap: var(--s3); }
-@media (min-width: 50rem) { .onward { grid-template-columns: 1fr 1fr; gap: var(--s4); } }
-.onward h2 { font-size: var(--t2); font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; }
-.onward p { margin-top: var(--s-1); color: var(--ink-2); max-width: 26rem; }
-.onward a.more { display: inline-block; margin-top: var(--s0); font-weight: 500; }
+/* ---------- closing band: two doors ---------- */
+.onward { border-top: 1px solid var(--ink); display: grid; }
+.onward a { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s1); padding-block: var(--s2); border-bottom: 1px solid var(--hair); text-decoration: none; font-size: var(--t2); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
+.onward a:last-child { border-bottom: 0; }
+.onward .hint { font-size: var(--t0); font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+.onward a:hover .hint { color: var(--ink); }
+@media (min-width: 50rem) {
+  .onward { grid-template-columns: 1fr 1fr; gap: 0 var(--s4); }
+  .onward a { border-bottom: 0; padding-block: var(--s3); }
+}
 
 /* ---------- inner pages ---------- */
 .page-head { padding-top: var(--s0); padding-bottom: var(--s3); }
@@ -290,7 +295,8 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 /* manifesto: three acts */
 .act { max-width: 100%; border-top: 1px solid var(--ink); padding-top: var(--s-1); padding-bottom: var(--s5); }
 .act-no { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
-.act h2 { font-size: var(--t2); font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; }
+.act h2 { font-size: var(--t2); font-weight: 500; line-height: 1.06; letter-spacing: -0.015em; }
+@media (min-width: 50rem) { .act-1 h2 { font-size: var(--t3); } }
 .act p { color: var(--ink-2); max-width: 30rem; }
 
 /* 1 — footage, then the argument */
@@ -309,7 +315,7 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 @keyframes spark { 0%, 54% { opacity: 0; transform: scale(0.4); } 58% { opacity: 1; transform: scale(1); } 86% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 .reel-cap { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--t-1); letter-spacing: 0.08em; }
 .act-1 .cols { display: grid; gap: var(--s1); margin-top: var(--s3); }
-@media (min-width: 50rem) { .act-1 .cols { grid-template-columns: 1fr 1fr; gap: var(--s4); } }
+@media (min-width: 50rem) { .act-1 .cols { grid-template-columns: 1fr 1fr; gap: var(--s4); align-items: end; } .act-1 .cols p { max-width: 22rem; } }
 
 /* 2 — set like the page title, in capitals, with the owl breaking
    through a field of glyphs behind it */
@@ -350,7 +356,8 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 }
 .stage .wrap { position: absolute; left: 0; right: 0; top: 50%; padding-top: var(--s2); opacity: var(--say, 1); }
 .act-3 .act-no { display: block; color: rgba(255,255,255,0.6); }
-.act-3 h2 { font-size: var(--t2); font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; margin-top: var(--s-2); color: #fff; max-width: 82%; }
+.act-3 h2 { font-size: var(--t2); font-weight: 500; line-height: 1.06; letter-spacing: -0.015em; margin-top: var(--s-2); color: #fff; max-width: 82%; }
+@media (min-width: 50rem) { .act-3 h2 { font-size: var(--t3); } }
 .act-3 p { margin-top: var(--s0); color: rgba(255,255,255,0.66); max-width: min(30rem, 82%); }
 .act-3 + footer .foot { margin-top: 0; }
 
