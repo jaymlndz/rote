@@ -336,7 +336,6 @@ const APP_STORE_URL = "";
   let count = 0;        // completed lines
   let busy = false;     // a finished line is receding
   let timer = null;
-  let manualUntil = 0;  // the visitor is typing; hold the auto-typist off
 
   function placeCaret() {
     if (pos < chars.length) {
@@ -392,7 +391,7 @@ const APP_STORE_URL = "";
 
   function tick() {
     if (busy) return;
-    if (document.hidden || Date.now() < manualUntil) { schedule(400); return; }
+    if (document.hidden) { schedule(400); return; }
     advance();
     if (!busy) {
       // An uneven, human cadence; a longer breath after a space.
@@ -403,21 +402,6 @@ const APP_STORE_URL = "";
 
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && !busy) schedule(300);
-  });
-
-  // Take over: if the visitor types the next letter, the line is theirs.
-  document.addEventListener("keydown", function (e) {
-    if (busy || e.metaKey || e.ctrlKey || e.altKey) return;
-    const t = e.target;
-    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-    if (e.key.length !== 1 || pos >= chars.length) return;
-    const typing = Date.now() < manualUntil;
-    if (e.key.toLowerCase() !== chars[pos].c.toLowerCase()) return;
-    if (e.key === " " && !typing) return; // leave Space-to-scroll alone until they've started
-    if (e.key === " ") e.preventDefault();
-    manualUntil = Date.now() + 2600;
-    advance();
-    if (!busy) schedule(2600);
   });
 
   placeCaret();
