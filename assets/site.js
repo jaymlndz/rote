@@ -133,22 +133,16 @@ const APP_STORE_URL = "";
       }
     }
 
-    // 3 — the specimen drawer: now and then one cell shows another word from its pack
-    const drawer = document.querySelector('[data-demo="specimens"]');
-    if (drawer && !calm) {
-      const cells = Array.prototype.slice.call(drawer.children).map(function (li) {
-        return { el: li.querySelector(".specimen"), li: li, words: li.getAttribute("data-words").split(" "), i: 0 };
-      });
-      const visible = watch(drawer);
+    // the heading's last line cycles through who the words are for
+    const who = document.querySelector("[data-who]");
+    if (who && !calm) {
+      const list = who.getAttribute("data-who").split("|"), visible = watch(who);
       (async function () {
-        let last = -1;
-        for (;;) {
-          await visible(); await sleep(1500);
-          const open = cells.filter(function (c, n) { return c.li.offsetParent !== null && n !== last; });
-          const c = open[(Math.random() * open.length) | 0]; last = cells.indexOf(c);
-          c.el.classList.add("out"); await sleep(520);
-          c.i = (c.i + 1) % c.words.length; c.el.textContent = c.words[c.i];
-          c.el.classList.remove("out");
+        for (let i = 0; ; ) {
+          await visible(); await sleep(2400);
+          who.classList.add("out"); await sleep(470);
+          i = (i + 1) % list.length; who.textContent = list[i];
+          who.classList.remove("out");
         }
       })();
     }
