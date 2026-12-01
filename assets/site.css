@@ -214,6 +214,9 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 .feature .copy { min-width: 0; }
 .feature h2 { font-size: var(--t2); font-weight: 500; line-height: 1.08; letter-spacing: -0.015em; max-width: 11em; }
 .feature .spec { margin-top: var(--s2); max-width: 26rem; }
+.who { display: block; white-space: nowrap; transition: opacity 0.45s ease, filter 0.45s ease; }
+.who.out { opacity: 0; filter: blur(0.25em); }
+@media (max-width: 22.5rem) { .who { white-space: normal; min-height: 2.16em; } }
 .scene { position: relative; min-width: 0; display: grid; place-items: center; perspective: 900px; min-height: 19rem; }
 @media (min-width: 56rem) {
   .feature { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s4); min-height: 83.333vh; padding-block: var(--s3); }
@@ -296,21 +299,24 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
-/* -- scene 3: a drawer of specimens. One word per pack, pinned and numbered. -- */
-.specimens { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--hair); }
-.specimens li { position: relative; aspect-ratio: 4 / 3; padding: var(--s-1); display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); min-width: 0; }
-.specimens li:nth-child(n+9) { display: none; }
-.specimens li::before {            /* the pin */
-  content: ""; position: absolute; top: var(--s-1); right: var(--s-1); width: 0.5rem; height: 0.5rem;
-  border-top: 1px solid var(--ink); border-right: 1px solid var(--ink);
+/* -- scene 3: two columns of words drifting past each other, fading in
+   at one edge and out at the other. Twenty-four words; it should feel
+   like there are far more. Pure CSS, so it costs nothing. -- */
+.wordreel {
+  width: 100%; height: 22rem; overflow: hidden;
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 62%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 38%, #000 62%, transparent 100%);
 }
-.specimens .no { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.specimens .specimen { font-size: var(--t1); line-height: 1.1; letter-spacing: -0.01em; transition: opacity 0.5s ease, filter 0.5s ease; }
-.specimens .specimen.out { opacity: 0; filter: blur(0.3em); }
-.specimens .pack { font-weight: 600; }
-@media (min-width: 40rem) {
-  .specimens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .specimens li:nth-child(n+9) { display: flex; }
+.reel-col { min-width: 0; will-change: transform; }
+.reel-col ul { display: grid; }
+.reel-col li { font-size: var(--t1); line-height: 1; padding-block: var(--s0); letter-spacing: -0.01em; white-space: nowrap; }
+.reel-col.up { animation: drift 46s linear infinite; }
+.reel-col.down { animation: drift 62s linear infinite reverse; text-align: right; }
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@media (min-width: 56rem) {
+  .wordreel { height: 30rem; gap: var(--s3); }
+  .reel-col li { font-size: var(--t2); padding-block: var(--s1); }
 }
 
 /* a sheet of paper under the light */
@@ -493,8 +499,9 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
   .trace.recede .ch.on .s { animation: none; }
   .mark .small, .mark .body, .mark .rings circle { transition: none; }
   .js .sheet { transition: none; }
-  .card3d, .card3d .reveal, .flip, .toast, .memo, .specimens .specimen { transition: none; }
+  .card3d, .card3d .reveal, .flip, .toast, .memo, .who { transition: none; }
   .card3d.pulse::after { animation: none; }
+  .reel-col.up, .reel-col.down { animation: none; }
   body::after { animation: none; }
   .stage .glow canvas { animation: none; }
   .reel svg .axon { animation: none; stroke-dashoffset: 0; }
