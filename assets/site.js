@@ -28,6 +28,132 @@ const APP_STORE_URL = "";
     sheets.forEach(function (el) { el.classList.add("up"); });
   }
 
+  // ---- Home: the three feature demos ---------------------------------
+  //      Each one is a short scripted loop that runs only while its scene
+  //      is on screen. With reduced motion they show a finished still.
+  (function () {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    function watch(el) {                       // resolves whenever the scene is visible
+      let seen = false, waiters = [];
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (en) {
+          seen = en[0].isIntersecting;
+          if (seen) { waiters.forEach(function (w) { w(); }); waiters = []; }
+        }, { threshold: 0.35 }).observe(el);
+      } else { seen = true; }
+      return function () { return seen && !document.hidden ? Promise.resolve() : new Promise(function (r) { waiters.push(r); }); };
+    }
+
+    // 1 — the trace card, end to end
+    const trace = document.querySelector('[data-demo="trace"]');
+    if (trace) {
+      const card = trace.querySelector(".card3d"), def = trace.querySelector(".def");
+      const count = trace.querySelector("[data-count]"), toggle = trace.querySelector("[data-def-toggle]");
+      const headMark = trace.querySelector(".head .mark"), memoMark = trace.querySelector(".memo .mark");
+      const letters = def.getAttribute("data-def").split("").map(function (c) {
+        const s = document.createElement("span"); s.textContent = c; def.appendChild(s); return s;
+      });
+      const caret = document.createElement("i"); caret.className = "caret";
+      const clear = function () { letters.forEach(function (l) { l.classList.remove("on"); }); def.insertBefore(caret, letters[0]); };
+      if (calm) {
+        card.classList.add("open"); letters.forEach(function (l) { l.classList.add("on"); }); count.textContent = "3";
+      } else {
+        const visible = watch(trace);
+        (async function () {
+          for (;;) {
+            card.classList.remove("open", "memorized", "blind"); toggle.classList.remove("on");
+            headMark.classList.remove("joined"); memoMark.classList.remove("joined");
+            count.textContent = "0"; clear();
+            await visible(); await sleep(900);
+            card.classList.add("open"); await sleep(800);
+            for (let rep = 1; rep <= 3; rep++) {
+              await visible();
+              if (rep === 2) {                          // hide the ghost: type it from memory
+                toggle.classList.add("on"); await sleep(250); card.classList.add("blind"); await sleep(450);
+              }
+              const pace = [78, 58, 44][rep - 1];
+              for (let i = 0; i < letters.length; i++) {
+                letters[i].classList.add("on");
+                if (letters[i + 1]) def.insertBefore(caret, letters[i + 1]); else def.appendChild(caret);
+                await sleep(pace + Math.random() * pace * 0.8);
+              }
+              // the kick: shoved back into the page, harder each rep, then sprung out
+              card.style.setProperty("--depth", -(50 + rep * 28) + "px");
+              card.style.setProperty("--ring", (0.9 + rep * 0.5) + "rem");
+              card.classList.add("push"); count.textContent = String(rep);
+              await sleep(95);
+              card.classList.remove("push");
+              card.classList.remove("pulse"); void card.offsetWidth; card.classList.add("pulse");
+              await sleep(820);
+              if (rep < 3) clear();
+            }
+            card.classList.add("memorized"); await sleep(500);
+            memoMark.classList.add("joined"); headMark.classList.add("joined");
+            await sleep(2600);
+            card.classList.remove("memorized"); await sleep(1200);
+          }
+        })();
+      }
+    }
+
+    // 2 — a Freestyle card: written, saved, turned over
+    const free = document.querySelector('[data-demo="free"]');
+    if (free) {
+      const flip = free.querySelector(".flip"), fields = free.querySelectorAll("[data-type]");
+      const chars = free.querySelector("[data-chars]"), save = free.querySelector("[data-save]"), toast = free.querySelector("[data-toast]");
+      const caret = document.createElement("i"); caret.className = "caret";
+      if (calm) {
+        fields.forEach(function (f) { f.textContent = f.getAttribute("data-type"); });
+        chars.textContent = fields[1].getAttribute("data-type").length + " / 300";
+      } else {
+        const visible = watch(free);
+        (async function () {
+          for (;;) {
+            flip.classList.remove("flipped"); fields.forEach(function (f) { f.textContent = ""; }); chars.textContent = "0 / 300";
+            await visible(); await sleep(1000);
+            for (let f = 0; f < fields.length; f++) {
+              const text = fields[f].getAttribute("data-type"), node = document.createTextNode("");
+              fields[f].appendChild(node); fields[f].appendChild(caret);
+              for (let i = 1; i <= text.length; i++) {
+                node.data = text.slice(0, i);
+                if (f === 1) chars.textContent = i + " / 300";
+                await sleep(38 + Math.random() * 48);
+              }
+              await sleep(350);
+            }
+            caret.remove(); await visible();
+            save.classList.add("on"); await sleep(220); save.classList.remove("on");
+            toast.classList.add("show"); await sleep(1500); toast.classList.remove("show");
+            await sleep(350);
+            flip.classList.add("flipped"); await sleep(3000);
+            flip.classList.remove("flipped"); await sleep(1300);
+          }
+        })();
+      }
+    }
+
+    // 3 — the specimen drawer: now and then one cell shows another word from its pack
+    const drawer = document.querySelector('[data-demo="specimens"]');
+    if (drawer && !calm) {
+      const cells = Array.prototype.slice.call(drawer.children).map(function (li) {
+        return { el: li.querySelector(".specimen"), li: li, words: li.getAttribute("data-words").split(" "), i: 0 };
+      });
+      const visible = watch(drawer);
+      (async function () {
+        let last = -1;
+        for (;;) {
+          await visible(); await sleep(1500);
+          const open = cells.filter(function (c, n) { return c.li.offsetParent !== null && n !== last; });
+          const c = open[(Math.random() * open.length) | 0]; last = cells.indexOf(c);
+          c.el.classList.add("out"); await sleep(520);
+          c.i = (c.i + 1) % c.words.length; c.el.textContent = c.words[c.i];
+          c.el.classList.remove("out");
+        }
+      })();
+    }
+  })();
+
   // ---- Manifesto: footage. If assets/neuron.mp4 exists it replaces the
   //      drawn figure; if not, the figure stays. --------------------------
   const reel = document.querySelector("[data-reel]");
