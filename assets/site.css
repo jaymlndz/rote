@@ -206,23 +206,112 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
 .mark.joined .body { opacity: 1; }
 .mark.joined .small { transform: translateX(-6px); }
 
-/* ---------- features: three objects on a grid, each with a short
-   spec sheet. The objects do the talking. ---------- */
-.features { border-top: 1px solid var(--ink); display: grid; gap: var(--s5) var(--s3); padding-block: var(--s4) var(--s5); }
-.feature { display: grid; gap: var(--s2); align-content: start; min-width: 0; }
-.feature h2 { font-size: var(--t1); font-weight: 500; line-height: 1.16; letter-spacing: -0.005em; max-width: 14em; }
-.obj { display: grid; gap: var(--s1); align-content: start; min-width: 0; }
-@media (min-width: 62rem) {
-  .features { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 0 var(--s3); padding-block: var(--s5) var(--s6); }
-  .feature { grid-row: span 2; grid-template-rows: subgrid; gap: var(--s2); }
-  .feature h2 { align-self: end; }
-  .feature .sheet { padding: var(--s1); }
+/* ---------- features: three scenes, each five-sixths of a screen,
+   copy on the left and a working demo on the right ---------- */
+.features { border-top: 1px solid var(--ink); }
+.feature { display: grid; gap: var(--s3); padding-block: var(--s4); border-bottom: 1px solid var(--hair); align-items: center; }
+.feature:last-child { border-bottom: 0; }
+.feature .copy { min-width: 0; }
+.feature h2 { font-size: var(--t2); font-weight: 500; line-height: 1.08; letter-spacing: -0.015em; max-width: 11em; }
+.feature .spec { margin-top: var(--s2); max-width: 26rem; }
+.scene { position: relative; min-width: 0; display: grid; place-items: center; perspective: 900px; min-height: 19rem; }
+@media (min-width: 56rem) {
+  .feature { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s4); min-height: 83.333vh; padding-block: var(--s3); }
+  .scene { min-height: 26rem; }
 }
-.spec { margin: 0; align-self: start; }
+.spec { margin: 0; }
 .spec div { display: grid; grid-template-columns: 5.6569rem minmax(0, 1fr); gap: var(--s0); padding-block: var(--s-2); border-top: 1px solid var(--hair); }
 .spec div:last-child { border-bottom: 1px solid var(--hair); }
 .spec dt { color: var(--ink-2); }
 .spec dd { margin: 0; }
+
+/* -- scene 1: the trace card. It has thickness: it sits above the paper,
+   and each finished rep shoves it back before it springs up again. -- */
+.card3d {
+  position: relative; width: min(100%, 24rem);
+  background: #fff;
+  transform-style: preserve-3d;
+  transform: translateZ(0) rotateX(0);
+  transition: transform 0.55s cubic-bezier(0.2, 1.7, 0.35, 1), box-shadow 0.55s ease;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,0.06), 0 2px 2px rgba(0,0,0,0.05), 0 40px 70px -30px rgba(0,0,0,0.45);
+}
+.card3d.push {
+  transition: transform 0.08s ease-in, box-shadow 0.08s ease-in;
+  transform: translateZ(var(--depth, -70px)) rotateX(4deg);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.1), 0 1px 1px rgba(0,0,0,0.1), 0 6px 10px -6px rgba(0,0,0,0.5);
+}
+.card3d::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.card3d.pulse::after { animation: pulse 0.7s ease-out; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0,0,0,0.55); } 100% { box-shadow: 0 0 0 var(--ring, 1.4rem) rgba(0,0,0,0); } }
+.card3d .face { padding: var(--s2); }
+.card3d .head { display: flex; justify-content: space-between; align-items: center; gap: var(--s0); }
+.card3d .word { font-size: var(--t2); line-height: 1.1; }
+.card3d .head .mark { width: 2.4rem; height: 1.2rem; flex: none; }
+.card3d .reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.card3d .inner { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.35s ease; }
+.card3d.open .reveal { grid-template-rows: 1fr; }
+.card3d.open .inner { opacity: 1; }
+.card3d .def { font-size: var(--t1); line-height: 1.3; margin-top: var(--s-2); min-height: 2.6em; }
+.card3d .def span { color: var(--ghost); transition: color 0.05s; }
+.card3d .def span.on { color: var(--ink); }
+.card3d.blind .def span:not(.on) { color: transparent; }
+.card3d .def .caret { position: static; display: inline-block; width: 2px; height: 1em; margin: 0 -1px; vertical-align: -0.14em; background: var(--ink); }
+.card3d .sheet-foot { margin-top: var(--s2); }
+.card3d .pill { transition: background-color 0.15s, color 0.15s; }
+.card3d .pill.on, .flip .pill.on { background: var(--ink); color: #fff; }
+.card3d .count { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+.memo {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s0);
+  background: #050505; color: #fff; opacity: 0; pointer-events: none; transition: opacity 0.45s ease;
+  font-size: var(--t1); font-weight: 500;
+}
+.memo .mark { width: 5.6569rem; height: 2.8284rem; transition: filter 0.8s ease; }
+.card3d.memorized .memo { opacity: 1; }
+.card3d.memorized .memo .mark.joined { filter: drop-shadow(0 0 0.7rem rgba(255,255,255,0.9)); }
+.memo span { opacity: 0; transition: opacity 0.4s ease 0.15s; }
+.card3d.memorized .memo .mark.joined + span { opacity: 1; }
+
+/* -- scene 2: a Freestyle card is written, saved, and turned over -- */
+.flip { position: relative; width: min(100%, 24rem); height: 15rem; transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1); }
+.flip.flipped { transform: rotateY(180deg); }
+.flip .side {
+  position: absolute; inset: 0; padding: var(--s2); display: flex; flex-direction: column;
+  background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,0.06), 0 2px 2px rgba(0,0,0,0.05), 0 40px 70px -30px rgba(0,0,0,0.45);
+}
+.flip .back { transform: rotateY(180deg); background: #050505; color: #fff; box-shadow: 0 40px 70px -30px rgba(0,0,0,0.6); }
+.flip .title { font-weight: 600; min-height: 1.5em; }
+.flip .body { font-size: var(--t1); line-height: 1.3; margin-top: var(--s-2); }
+.flip .caret { position: static; display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -0.14em; background: var(--ink); }
+.flip .sheet-foot { margin-top: auto; }
+.flip .pill { transition: background-color 0.15s, color 0.15s; }
+.flip .back .sheet-foot { color: rgba(255,255,255,0.6); }
+.flip .label { margin-top: var(--s0); color: rgba(255,255,255,0.6); }
+.ticks { display: flex; align-items: flex-end; gap: var(--s-2); height: var(--s3); margin-top: var(--s-1); }
+.ticks i { flex: 1; background: #fff; min-width: 2px; }
+.toast {
+  position: absolute; left: 50%; bottom: 0; margin: 0; padding: var(--s-2) var(--s1);
+  background: var(--ink); color: #fff; font-weight: 500; white-space: nowrap;
+  transform: translate(-50%, 1rem); opacity: 0; transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.25s;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* -- scene 3: a drawer of specimens. One word per pack, pinned and numbered. -- */
+.specimens { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--hair); }
+.specimens li { position: relative; aspect-ratio: 4 / 3; padding: var(--s-1); display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); min-width: 0; }
+.specimens li:nth-child(n+9) { display: none; }
+.specimens li::before {            /* the pin */
+  content: ""; position: absolute; top: var(--s-1); right: var(--s-1); width: 0.5rem; height: 0.5rem;
+  border-top: 1px solid var(--ink); border-right: 1px solid var(--ink);
+}
+.specimens .no { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.specimens .specimen { font-size: var(--t1); line-height: 1.1; letter-spacing: -0.01em; transition: opacity 0.5s ease, filter 0.5s ease; }
+.specimens .specimen.out { opacity: 0; filter: blur(0.3em); }
+.specimens .pack { font-weight: 600; }
+@media (min-width: 40rem) {
+  .specimens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .specimens li:nth-child(n+9) { display: flex; }
+}
 
 /* a sheet of paper under the light */
 .sheet {
@@ -404,6 +493,8 @@ a.store { border-color: var(--ink); background: var(--ink); color: var(--paper);
   .trace.recede .ch.on .s { animation: none; }
   .mark .small, .mark .body, .mark .rings circle { transition: none; }
   .js .sheet { transition: none; }
+  .card3d, .card3d .reveal, .flip, .toast, .memo, .specimens .specimen { transition: none; }
+  .card3d.pulse::after { animation: none; }
   body::after { animation: none; }
   .stage .glow canvas { animation: none; }
   .reel svg .axon { animation: none; stroke-dashoffset: 0; }
