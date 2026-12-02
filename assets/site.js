@@ -2,7 +2,7 @@
 
    Paste the app's App Store link here; the badge (or the text plate, if
    the badge file is missing) on the home page then links to it. */
-const APP_STORE_URL = "";
+const APP_STORE_URL = "https://apps.apple.com/app/id6792624926";
 
 (function () {
   "use strict";
